@@ -1,55 +1,78 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!-- SYNC IMPACT REPORT
+Version change: 2.0.0 → 3.0.0
+Modified principles: Completely replaced previous constitution with Spec-4 requirements
+Added sections: MCP Tools section, AI Agent Rules, Conversation & Persistence requirements
+Removed sections: Previous Todo Web Application principles
+Templates requiring updates: ⚠ .specify/templates/plan-template.md / ⚠ .specify/templates/spec-template.md / ⚠ .specify/templates/tasks-template.md
+Follow-up TODOs: Update templates to reflect new constitution principles
+-->
+# Todo AI Chatbot Constitution (Spec-4)
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-Driven Development (NON-NEGOTIABLE)
+All features must be defined in specs before implementation begins. Every change to the codebase must have a corresponding update to the specification documents in `/specs`. This ensures clear requirements, reduces miscommunication, and creates a single source of truth for the project's intended behavior.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Stateless Backend Architecture
+The backend must be completely stateless with all data persisted in the database. No in-memory storage of user data, tasks, or conversation state. All information must survive server restarts and scale horizontally across multiple instances.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. MCP Tool-Based Task Management
+All task operations must be performed exclusively through MCP (Model Control Protocol) tools. Direct database queries or operations outside the defined MCP tools are prohibited. This ensures consistent data handling and auditability.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Natural Language Interface
+The system must provide an AI-driven natural language interface that interprets user commands and translates them into appropriate MCP tool calls. The interface should be intuitive and handle various ways users might express their intentions.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Conversation Persistence
+All conversation history must be stored in the database and associated with a unique `conversation_id`. The AI agent must be able to resume conversations from any point, maintaining context across sessions.
 
-### [PRINCIPLE_6_NAME]
+### VI. MCP Tool Compliance
+The AI agent must strictly adhere to the MCP tool specifications when performing operations. All tool calls must follow the defined schema exactly, with proper error handling for failed operations.
 
+## Additional Constraints
 
-[PRINCIPLE__DESCRIPTION]
+### MCP Tools Available
+The following MCP tools are the only allowed methods for data manipulation:
+1. `add_task(task_text: str) -> dict`
+2. `list_tasks() -> list`
+3. `complete_task(task_id: int) -> dict`
+4. `delete_task(task_id: int) -> dict`
+5. `update_task(task_id: int, new_task_text: str) -> dict`
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### AI Agent Rules
+- Must interpret natural language commands and map them to appropriate MCP tool calls
+- Always confirm destructive actions (delete, complete) before executing
+- Handle errors gracefully and provide informative feedback to users
+- Resume conversations from stored context when continuing previous sessions
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### Architecture Standards
+- Clean separation between frontend (ChatKit), AI processing, and MCP tools
+- Stateless backend with all state stored in the database
+- Proper error handling and logging for debugging
+- Secure API endpoints with appropriate authentication
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### Feature Implementation Process
+1. Define feature requirements in `/specs/[feature-name]/spec.md`
+2. Create implementation plan in `/specs/[feature-name]/plan.md`
+3. Break down implementation into testable tasks in `/specs/[feature-name]/tasks.md`
+4. Implement features following the defined tasks
+5. Test each user story independently before integration
+
+### Code Review Requirements
+- All pull requests must verify compliance with this constitution
+- Changes must align with the defined specifications
+- MCP tool usage must be validated for correctness
+- Architecture decisions must follow the stateless principle
+
+### Quality Gates
+- All user stories must be independently testable
+- Features must work for multiple users with proper data isolation
+- MCP tools must be used exclusively for data operations
+- Code must follow clean architecture principles with proper separation of concerns
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices for the Todo AI Chatbot project. All amendments must be documented with proper justification and approval. The constitution must be referenced during all code reviews and architectural decisions. Compliance reviews should occur regularly to ensure adherence to these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 3.0.0 | **Ratified**: 2026-01-19 | **Last Amended**: 2026-02-08

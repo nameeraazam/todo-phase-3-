@@ -249,3 +249,24 @@ With multiple developers:
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+
+---
+
+## Constitution Compliance Tasks
+
+### Statelessness Requirement
+- [ ] TXXX Ensure all data is persisted in the database, no in-memory storage
+- [ ] TXXX Verify system survives server restarts and scales horizontally
+
+### MCP Tool Compliance
+- [ ] TXXX Implement all task operations exclusively through MCP tools
+- [ ] TXXX Prohibit direct database queries outside MCP tools
+- [ ] TXXX Validate all tool calls follow MCP specification exactly
+
+### Natural Language Interface
+- [ ] TXXX Implement AI-driven natural language interface
+- [ ] TXXX Ensure interface handles various user expression methods
+
+### Conversation Persistence
+- [ ] TXXX Store all conversation history in database with unique conversation_id
+- [ ] TXXX Enable AI agent to resume conversations from any point

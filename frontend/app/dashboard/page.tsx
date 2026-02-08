@@ -5,6 +5,7 @@ import { useAuth } from '@/providers/auth-provider';
 import ProtectedRoute from '@/components/auth/protected-route';
 import TaskList from '@/components/tasks/task-list';
 import TaskForm from '@/components/tasks/task-form';
+import ChatUI from '@/components/tasks/chat-ui';
 import { Task } from '@/types';
 import { get, post, put, del } from '@/lib/api/client';
 
@@ -93,29 +94,71 @@ export default function DashboardPage() {
         </header>
         <main>
           <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-            <div className="px-4 py-6 sm:px-0">
-              <div className="bg-white p-4 rounded-lg shadow">
-                <h2 className="text-lg font-medium text-gray-900 mb-4">Welcome, {user?.name}!</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Task List Column */}
+              <div className="lg:col-span-2">
+                <div className="bg-white p-4 rounded-lg shadow">
+                  <h2 className="text-lg font-medium text-gray-900 mb-4">Welcome, {user?.name}!</h2>
 
-                {showTaskForm && (
-                  <div className="mb-6 p-4 bg-gray-50 rounded-md">
-                    <h3 className="text-md font-medium text-gray-900 mb-3">Create New Task</h3>
-                    <TaskForm
-                      onSubmit={handleCreateTask}
-                      onCancel={() => setShowTaskForm(false)}
-                    />
-                  </div>
-                )}
+                  {showTaskForm && (
+                    <div className="mb-6 p-4 bg-gray-50 rounded-md">
+                      <h3 className="text-md font-medium text-gray-900 mb-3">Create New Task</h3>
+                      <TaskForm
+                        onSubmit={handleCreateTask}
+                        onCancel={() => setShowTaskForm(false)}
+                      />
+                    </div>
+                  )}
 
-                <p className="text-gray-600 mb-6">Here are your tasks:</p>
+                  <p className="text-gray-600 mb-6">Here are your tasks:</p>
 
-                <TaskList
-                  tasks={tasks}
-                  loading={loading}
-                  emptyMessage="You have no tasks yet. Create one to get started!"
-                  onTaskUpdate={handleTaskUpdate}
-                  onTaskDelete={handleTaskDelete}
-                />
+                  {/* Sort tasks: active first, then by createdAt descending */}
+                  {(() => {
+                    const sortedTasks = [...tasks].sort((a, b) => {
+                      if (a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                      }
+                      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                    });
+
+                    return (
+                      <>
+                        <TaskList
+                          tasks={sortedTasks}
+                          loading={loading}
+                          emptyMessage="You have no tasks yet. Create one to get started!"
+                          onTaskUpdate={handleTaskUpdate}
+                          onTaskDelete={handleTaskDelete}
+                        />
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+              
+              {/* Chat UI Column */}
+              <div>
+                <div className="bg-white p-4 rounded-lg shadow h-full">
+                  <h2 className="text-xl font-bold text-gray-900 mb-4">Task Assistant</h2>
+                  {/* Pass the same sorted tasks to ChatUI */}
+                  {(() => {
+                    const sortedTasks = [...tasks].sort((a, b) => {
+                      if (a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                      }
+                      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                    });
+
+                    return (
+                      <ChatUI 
+                        tasks={sortedTasks} 
+                        onTaskUpdate={(updatedTask) => {
+                          handleTaskUpdate(updatedTask);
+                        }} 
+                      />
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import ProtectedRoute from '@/components/auth/protected-route';
 import TaskList from '@/components/tasks/task-list';
+import ChatUI from '@/components/tasks/chat-ui';
 import { Task } from '@/types';
 import { get, put, del } from '@/lib/api/client';
 
@@ -64,17 +65,57 @@ export default function TasksPage() {
       <div className="min-h-screen bg-gray-50">
         <main>
           <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-            <div className="px-4 py-6 sm:px-0">
-              <div className="bg-white p-4 rounded-lg shadow">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">All Tasks</h2>
-                
-                <TaskList
-                  tasks={tasks}
-                  loading={loading}
-                  emptyMessage="You have no tasks yet."
-                  onTaskUpdate={handleTaskUpdate}
-                  onTaskDelete={handleTaskDelete}
-                />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Task List Column */}
+              <div className="lg:col-span-2">
+                <div className="bg-white p-4 rounded-lg shadow">
+                  <h2 className="text-xl font-bold text-gray-900 mb-4">All Tasks</h2>
+
+                  {/* Sort tasks: active first, then by createdAt descending */}
+                  {(() => {
+                    const sortedTasks = [...tasks].sort((a, b) => {
+                      if (a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                      }
+                      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                    });
+
+                    return (
+                      <TaskList
+                        tasks={sortedTasks}
+                        loading={loading}
+                        emptyMessage="You have no tasks yet."
+                        onTaskUpdate={handleTaskUpdate}
+                        onTaskDelete={handleTaskDelete}
+                      />
+                    );
+                  })()}
+                </div>
+              </div>
+              
+              {/* Chat UI Column */}
+              <div>
+                <div className="bg-white p-4 rounded-lg shadow h-full">
+                  <h2 className="text-xl font-bold text-gray-900 mb-4">Task Assistant</h2>
+                  {/* Pass the same sorted tasks to ChatUI */}
+                  {(() => {
+                    const sortedTasks = [...tasks].sort((a, b) => {
+                      if (a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                      }
+                      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                    });
+
+                    return (
+                      <ChatUI 
+                        tasks={sortedTasks} 
+                        onTaskUpdate={(updatedTask) => {
+                          handleTaskUpdate(updatedTask);
+                        }} 
+                      />
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           </div>
